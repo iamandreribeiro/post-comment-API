@@ -5,7 +5,7 @@ const Post = sequelize.define(
   'Post',
   {
     body: { type: DataTypes.STRING, allowNull: false },
-    user_id: { type: DataTypes.INTEGER, allowNull: false, references: { model: 'User', key: 'id' } },
+    user_id: { type: DataTypes.INTEGER, allowNull: false, references: { model: 'users', key: 'id' } },
   },
   {
     tableName: 'posts',
