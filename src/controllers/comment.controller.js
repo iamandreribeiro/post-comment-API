@@ -1,0 +1,37 @@
+import { Comment } from '../models/index.js';
+
+async function createComment(req, res) {
+  try {
+    const { postId, body } = req.body;
+    if (!body || !postId) {
+      return res.status(400).json({ message: `${!body ? 'Body' : 'Post ID'} is required.` });
+    }
+
+    const newComment = await Comment.create({ body, post_id: postId, user_id: req.userId });
+
+    return res.status(201).json(newComment.toJSON());
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+}
+
+async function deleteComment(req, res) {
+  try {
+    const { id } = req.params;
+
+    const comment = await Comment.findOne({ where: { user_id: id, id } });
+    if (!comment) {
+      return res.status(404).json({ message: 'Comment not found.' });
+    }
+
+    await comment.destroy();
+    return res.status(200).json({ message: 'Comment deleted successfully.' });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+}
+
+export default {
+  createComment,
+  deleteComment,
+};

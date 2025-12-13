@@ -1,4 +1,4 @@
-import { Post } from '../models/index.js';
+import { Comment, Post } from '../models/index.js';
 
 async function createPost(req, res) {
   try {
@@ -17,7 +17,7 @@ async function createPost(req, res) {
 
 async function getAllPosts(req, res) {
   try {
-    const allPosts = await Post.findAll({ order: [['created_at', 'DESC']] });
+    const allPosts = await Post.findAll({ include: [{ model: Comment }], order: [['created_at', 'DESC']] });
 
     return res.status(200).json(allPosts);
   } catch (error) {
@@ -28,7 +28,7 @@ async function getAllPosts(req, res) {
 async function getUserPosts(req, res) {
   try {
     const { userId } = req.params;
-    const userPosts = await Post.findAll({ where: { user_id: userId }, order: [['created_at', 'DESC']] });
+    const userPosts = await Post.findAll({ include: [{ model: Comment }], where: { user_id: userId }, order: [['created_at', 'DESC']] });
 
     return res.status(200).json(userPosts);
   } catch (error) {
