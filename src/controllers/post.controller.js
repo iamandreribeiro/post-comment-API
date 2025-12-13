@@ -1,7 +1,14 @@
+import * as z from 'zod';
 import { Comment, Post } from '../models/index.js';
+import { postSchema } from '../validators/schema.js';
 
 async function createPost(req, res) {
   try {
+    const validation = postSchema.safeParse(req.body);
+    if (!validation.success) {
+      return res.status(401).json({ errors: z.treeifyError(validation.error) });
+    }
+
     const { body } = req.body;
     const { userId } = req;
 
