@@ -3,11 +3,13 @@ import { Comment, Post } from '../models/index.js';
 async function createPost(req, res) {
   try {
     const { body } = req.body;
+    const { userId } = req;
+
     if (!body) {
       return res.status(400).json({ message: 'Body is required.' });
     }
 
-    const newPost = await Post.create({ body, user_id: req.userId });
+    const newPost = await Post.create({ body, user_id: userId });
 
     return res.status(201).json(newPost.toJSON());
   } catch (error) {
@@ -17,7 +19,14 @@ async function createPost(req, res) {
 
 async function getAllPosts(req, res) {
   try {
-    const allPosts = await Post.findAll({ include: [{ model: Comment }], order: [['created_at', 'DESC']] });
+    let { page = 1, limit = 10 } = req.query;
+    page = parseInt(page, 10);
+    limit = parseInt(limit, 10);
+    const offset = (page - 1) * limit;
+
+    const allPosts = await Post.findAll({
+      include: [{ model: Comment }], order: [['created_at', 'DESC']], limit, offset,
+    });
 
     return res.status(200).json(allPosts);
   } catch (error) {
@@ -51,11 +60,14 @@ async function updatePost(req, res) {
   try {
     const { id } = req.params;
     const { body } = req.body;
+    const { userId } = req;
+
     if (!body) {
       return res.status(400).json({ message: 'Body is required.' });
     }
 
-    const post = await getPostByOwner(id, req.userId);
+    const post = await getPostByOwner(id, userId);
+
     if (!post) {
       return res.status(404).json({ message: 'Post not found.' });
     }
@@ -71,8 +83,9 @@ async function updatePost(req, res) {
 async function deletePost(req, res) {
   try {
     const { id } = req.params;
+    const { userId } = req;
+    const post = await getPostByOwner(id, userId);
 
-    const post = await getPostByOwner(id, req.userId);
     if (!post) {
       return res.status(404).json({ message: 'Post not found.' });
     }

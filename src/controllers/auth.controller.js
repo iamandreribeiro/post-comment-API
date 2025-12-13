@@ -5,27 +5,27 @@ import { User } from '../models/index.js';
 async function signIn(req, res) {
   try {
     const { username, password } = req.body;
-    const userInfo = await User.findOne({ attributes: ['id', 'name', 'username', 'password'], where: { username } });
+    const user = await User.findOne({ attributes: ['id', 'name', 'username', 'password'], where: { username } });
 
-    if (!userInfo) {
+    if (!user) {
       return res.status(404).json({ message: 'User not found.' });
     }
 
-    const isPasswordMatch = await bcrypt.compare(password, userInfo.password);
+    const isPasswordMatch = await bcrypt.compare(password, user.password);
 
     if (!isPasswordMatch) {
       return res.status(401).json({ message: 'Invalid password.' });
     }
 
     const { SECRET } = process.env;
-    const token = jsonwebtoken.sign({ id: userInfo.id }, SECRET, { expiresIn: '1h' });
+    const token = jsonwebtoken.sign({ id: user.id, username: user.username }, SECRET, { expiresIn: '1h' });
 
     return res.status(200).json({
       token,
       user: {
-        id: userInfo.id,
-        username: userInfo.username,
-        name: userInfo.name,
+        id: user.id,
+        username: user.username,
+        name: user.name,
       },
     });
   } catch (error) {

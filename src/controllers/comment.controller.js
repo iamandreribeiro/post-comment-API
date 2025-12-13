@@ -3,11 +3,13 @@ import { Comment } from '../models/index.js';
 async function createComment(req, res) {
   try {
     const { postId, body } = req.body;
+    const { userId } = req;
+
     if (!body || !postId) {
       return res.status(400).json({ message: `${!body ? 'Body' : 'Post ID'} is required.` });
     }
 
-    const newComment = await Comment.create({ body, post_id: postId, user_id: req.userId });
+    const newComment = await Comment.create({ body, post_id: postId, user_id: userId });
 
     return res.status(201).json(newComment.toJSON());
   } catch (error) {
@@ -18,8 +20,9 @@ async function createComment(req, res) {
 async function deleteComment(req, res) {
   try {
     const { id } = req.params;
+    const { userId } = req;
+    const comment = await Comment.findOne({ where: { user_id: userId, id } });
 
-    const comment = await Comment.findOne({ where: { user_id: id, id } });
     if (!comment) {
       return res.status(404).json({ message: 'Comment not found.' });
     }
