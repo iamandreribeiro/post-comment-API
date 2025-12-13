@@ -8,6 +8,17 @@
     "ecmaVersion": 12,
     "sourceType": "module"
   },
+  "overrides": [
+    {
+      "files": [
+        "**/*.test.js",
+        "**/*.spec.js"
+      ],
+      "env": {
+        "jest": true
+      }
+    }
+  ],
   "rules": {
     "import/extensions": [
       "error",
